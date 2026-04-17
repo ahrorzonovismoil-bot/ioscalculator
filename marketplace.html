@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iOS Calculator Pro</title>
+<style>
+:root{
+  --bg:#000;
+  --btn:#333;
+  --btn2:#a5a5a5;
+  --op:#ff9f0a;
+  --text:#fff;
+}
+
+body.light{
+  --bg:#f2f2f7;
+  --btn:#e5e5ea;
+  --btn2:#d1d1d6;
+  --text:#000;
+}
+
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto;
+  background:var(--bg);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  color:var(--text);
+}
+
+.wrapper{
+  display:flex;
+  gap:20px;
+}
+
+.calculator{
+  width:320px;
+  border-radius:30px;
+  padding:20px;
+}
+
+#display{
+  width:100%;
+  height:90px;
+  background:transparent;
+  border:none;
+  color:var(--text);
+  font-size:48px;
+  text-align:right;
+  outline:none;
+}
+
+.buttons{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+}
+
+button{
+  height:70px;
+  font-size:22px;
+  border:none;
+  border-radius:50px;
+  cursor:pointer;
+  transition:0.15s;
+  color:var(--text);
+  background:var(--btn);
+}
+
+button:active{
+  transform:scale(0.92);
+}
+
+.gray{ background:var(--btn2); color:#000; }
+.orange{ background:var(--op); color:#fff; }
+.zero{ grid-column:span 2; text-align:left; padding-left:28px; }
+
+.history{
+  width:220px;
+  background:rgba(255,255,255,0.05);
+  border-radius:20px;
+  padding:15px;
+  max-height:420px;
+  overflow:auto;
+}
+
+.history h3{ margin-top:0; }
+
+.item{ font-size:14px; opacity:0.8; margin-bottom:8px; }
+
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:10px;
+}
+
+.toggle{
+  padding:6px 10px;
+  border-radius:10px;
+  background:var(--btn);
+  cursor:pointer;
+  font-size:12px;
+}
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+
+<div class="calculator" id="calc">
+
+  <div class="topbar">
+    <div class="toggle" onclick="toggleTheme()">🌗 Theme</div>
+    <div class="toggle" onclick="clearHistory()">🧹 Clear</div>
+  </div>
+
+  <input id="display" disabled>
+
+  <div class="buttons">
+    <button class="gray" onclick="clearDisplay()">C</button>
+    <button class="gray" onclick="press('+/-')">+/-</button>
+    <button class="gray" onclick="press('%')">%</button>
+    <button class="orange" onclick="press('/')">÷</button>
+
+    <button onclick="press('7')">7</button>
+    <button onclick="press('8')">8</button>
+    <button onclick="press('9')">9</button>
+    <button class="orange" onclick="press('*')">×</button>
+
+    <button onclick="press('4')">4</button>
+    <button onclick="press('5')">5</button>
+    <button onclick="press('6')">6</button>
+    <button class="orange" onclick="press('-')">−</button>
+
+    <button onclick="press('1')">1</button>
+    <button onclick="press('2')">2</button>
+    <button onclick="press('3')">3</button>
+    <button class="orange" onclick="press('+')">+</button>
+
+    <button class="zero" onclick="press('0')">0</button>
+    <button onclick="press('.')">.</button>
+    <button class="orange" onclick="calculate()">=</button>
+  </div>
+</div>
+
+<div class="history">
+  <h3>🧠 History</h3>
+  <div id="historyList"></div>
+</div>
+
+</div>
+
+<script>
+let display=document.getElementById("display");
+let history=[];
+let startX=0;
+
+function vibrate(){
+  if(navigator.vibrate){ navigator.vibrate(20); }
+}
+
+function press(val){
+  vibrate();
+
+  if(val==='+/-'){
+    if(display.value) display.value=String(-parseFloat(display.value));
+    return;
+  }
+
+  display.value+=val;
+}
+
+function clearDisplay(){
+  vibrate();
+  display.value="";
+}
+
+function calculate(){
+  vibrate();
+  try{
+    let exp=display.value.replace('÷','/').replace('×','*');
+    let res=eval(exp);
+    history.push(display.value+" = "+res);
+    display.value=res;
+    updateHistory();
+  }catch{
+    display.value="Error";
+  }
+}
+
+function updateHistory(){
+  let box=document.getElementById("historyList");
+  box.innerHTML=history.slice(-10).reverse().map(i=>`<div class='item'>${i}</div>`).join('');
+}
+
+function clearHistory(){
+  history=[];
+  updateHistory();
+}
+
+function toggleTheme(){
+  document.body.classList.toggle("light");
+}
+
+// swipe gesture
+let calc=document.getElementById("calc");
+calc.addEventListener("touchstart",e=>{startX=e.touches[0].clientX;});
+calc.addEventListener("touchend",e=>{
+  let endX=e.changedTouches[0].clientX;
+  if(endX-startX>80){ clearDisplay(); }
+});
+</script>
+
+</body>
+</html>
